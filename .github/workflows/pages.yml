@@ -1,0 +1,39 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Stage control selector site
+        run: |
+          mkdir -p _site
+          cp docs/control-selector.html _site/index.html
+          cp docs/control-selector.html _site/control-selector.html
+          cp dist/governance.json _site/governance.json
+          cp dist/oscal-catalog.json _site/oscal-catalog.json
+          cp crosswalk/crosswalk.csv _site/crosswalk.csv
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
