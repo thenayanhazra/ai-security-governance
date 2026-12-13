@@ -76,12 +76,15 @@ valid_human_approval if {
 
 # ACT-04: egress allow-list and SSRF blocking (private / link-local ranges)
 private_cidrs := [
+	"0.0.0.0/8",
 	"10.0.0.0/8",
+	"100.64.0.0/10",
 	"172.16.0.0/12",
 	"192.168.0.0/16",
 	"127.0.0.0/8",
 	"169.254.0.0/16",
 	"::1/128",
+	"::ffff:0:0/96",
 	"fc00::/7",
 	"fe80::/10",
 ]

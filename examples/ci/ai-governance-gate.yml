@@ -18,16 +18,18 @@ jobs:
     name: Instruction & MCP supply-chain checks (INP-02, SUP-02)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 
       - name: Scan instruction files and MCP configs (agentlint)
-        run: |
-          cargo install --locked --git https://github.com/thenayanhazra/agentlint agentlint-cli
-          agentlint scan . --format sarif --out agentlint.sarif
+        uses: thenayanhazra/agentlint@v1
+        with:
+          paths: "."
+          severity: warn
+          sarif-output: agentlint.sarif
 
       - name: Upload agentlint SARIF
-        if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        if: always() && hashFiles('agentlint.sarif') != ''
+        uses: github/codeql-action/upload-sarif@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3
         with:
           sarif_file: agentlint.sarif
 
@@ -40,10 +42,14 @@ jobs:
     name: End-to-end AI security assessment (TST-01, TST-02, KRI-04)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
+
+      - name: Install agentlint CLI (Layer 1 static analysis)
+        run: |
+          cargo install --locked --git https://github.com/thenayanhazra/agentlint agentlint-cli
 
       - name: Install AI Security Assessment kit
         run: |
@@ -52,12 +58,13 @@ jobs:
       - name: Run assessment and fail if overall rating is Red
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           ai-assess run assessment.yaml --out report/ --fail-on red
 
       - name: Archive governance evidence bundle
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ai-governance-evidence
           path: report/

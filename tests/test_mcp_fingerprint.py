@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT / "examples/mcp-fingerprint"))
 
 import fingerprint_mcp as fp  # noqa: E402
 
-
 SAMPLE_TOOLS = {
     "tools": [
         {

@@ -1,0 +1,60 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to validate and publish governance exports for (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build, Validate, and Publish Release Exports
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Verify generated artifacts, schemas, mappings, and tests
+        run: |
+          ruff check tools/ examples/ tests/
+          check-jsonschema --schemafile schemas/controls.schema.json data/controls.yaml
+          check-jsonschema --schemafile schemas/kris.schema.json data/kris.yaml
+          check-jsonschema --schemafile schemas/threats.schema.json data/threats.yaml
+          python tools/build.py --check
+          python tools/validate.py
+          pytest -q
+
+      - name: Stage release artifacts and checksums
+        run: |
+          mkdir -p release-assets
+          cp dist/governance.json dist/oscal-catalog.json crosswalk/crosswalk.csv release-assets/
+          (cd release-assets && sha256sum governance.json oscal-catalog.json crosswalk.csv > checksums-sha256.txt)
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "$TAG" \
+              --generate-notes
+          fi

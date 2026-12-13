@@ -216,9 +216,8 @@ def validate_repo(root: Path, techniques: dict, atlas_version: str) -> tuple[lis
             if not target_path.exists():
                 errors.append(f"{rel}: broken link '{raw_target}'")
                 continue
-            if anchor and target_path.suffix == ".md":
-                if anchor not in get_slugs(target_path):
-                    errors.append(f"{rel}: broken anchor '{raw_target}'")
+            if anchor and target_path.suffix == ".md" and anchor not in get_slugs(target_path):
+                errors.append(f"{rel}: broken anchor '{raw_target}'")
 
     return errors, warnings, len(data["controls"])
 
