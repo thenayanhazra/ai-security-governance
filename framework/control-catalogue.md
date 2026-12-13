@@ -315,6 +315,7 @@ Actions that move money, delete or change records, send external communications,
 - **OWASP LLM 2026:** LLM03 Excessive Agency
 - **OWASP Agentic 2026:** ASI02 Tool Misuse and Exploitation, ASI09 Human-Agent Trust Exploitation
 - **MITRE ATLAS:** AML.T0101 Data Destruction via AI Agent Tool Invocation, AML.T0086 Exfiltration via AI Agent Tool Invocation
+- **Open-source tooling:** [agentlint](https://github.com/thenayanhazra/agentlint), [MCP Adversarial Harness](https://github.com/thenayanhazra/mcp-adversarial-harness)
 
 ### ACT-02
 

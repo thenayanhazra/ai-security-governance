@@ -38,6 +38,8 @@ def test_governance_json_bundle() -> None:
     kri04 = next(k for k in gov["kris"] if k["id"] == "KRI-04")
     assert kri04["thresholds"]["green_max"] == 5
     assert kri04["thresholds"]["amber_max"] == 15
+    act01 = next(c for c in gov["controls"] if c["id"] == "ACT-01")
+    assert act01["tooling"] == ["agentlint", "mcp-adversarial-harness"]
 
 
 def test_oscal_catalog_structure_and_determinism() -> None:
@@ -49,6 +51,8 @@ def test_oscal_catalog_structure_and_determinism() -> None:
     parsed = json.loads(first)
     cat = parsed["catalog"]
     assert cat["metadata"]["oscal-version"] == "1.1.2"
+    assert cat["metadata"]["last-modified"] == build.OSCAL_LAST_MODIFIED
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", cat["metadata"]["last-modified"])
     assert len(cat["groups"]) == 10
     total_controls = sum(len(g["controls"]) for g in cat["groups"])
     assert total_controls == 40

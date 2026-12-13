@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "ai-security-governance"
 version = "1.0.0"
@@ -12,7 +16,18 @@ dependencies = [
 dev = [
     "pytest>=8.0",
     "check-jsonschema>=0.29",
+    "ruff>=0.8",
 ]
+
+[tool.setuptools]
+packages = []
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "SIM"]

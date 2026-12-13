@@ -659,6 +659,10 @@
         "AML.T0101",
         "AML.T0086"
       ],
+      "tooling": [
+        "agentlint",
+        "mcp-adversarial-harness"
+      ],
       "domain": "Action and tool control",
       "applies_from": "tier 2 Act with approval"
     },

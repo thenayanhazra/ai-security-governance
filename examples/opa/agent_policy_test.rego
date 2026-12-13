@@ -57,6 +57,21 @@ test_deny_ssrf_link_local if {
 	not agent.allow with input as bad with data as mock_data
 }
 
+test_deny_ssrf_this_network if {
+	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "0.0.0.0"}])
+	not agent.allow with input as bad with data as mock_data
+}
+
+test_deny_ssrf_cgnat if {
+	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "100.64.0.1"}])
+	not agent.allow with input as bad with data as mock_data
+}
+
+test_deny_ssrf_ipv4_mapped_ipv6 if {
+	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "::ffff:169.254.169.254"}])
+	not agent.allow with input as bad with data as mock_data
+}
+
 test_deny_spend_cap_exceeded if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/usage/session_spend_usd", "value": 9.99}])
 	not agent.allow with input as bad with data as mock_data

@@ -353,6 +353,7 @@ controls:
     owasp_llm: [LLM03]
     owasp_asi: [ASI02, ASI09]
     mitre_atlas: [AML.T0101, AML.T0086]
+    tooling: [agentlint, mcp-adversarial-harness]
 
   - id: ACT-02
     title: Policy enforced outside the model

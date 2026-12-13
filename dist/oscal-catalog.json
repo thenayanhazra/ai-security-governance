@@ -3,6 +3,7 @@
     "uuid": "d3b146f6-fca8-5fce-8619-31560cdc5267",
     "metadata": {
       "title": "AI Security Governance Control Catalogue",
+      "last-modified": "2026-12-13T00:00:00Z",
       "version": "1.0.0",
       "oscal-version": "1.1.2",
       "remarks": "Generated from data/controls.yaml and data/references.yaml.",
@@ -1219,6 +1220,14 @@
               {
                 "name": "mitre-atlas",
                 "value": "AML.T0086"
+              },
+              {
+                "name": "open-source-tooling",
+                "value": "agentlint"
+              },
+              {
+                "name": "open-source-tooling",
+                "value": "mcp-adversarial-harness"
               }
             ],
             "parts": [
