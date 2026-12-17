@@ -84,7 +84,6 @@ private_cidrs := [
 	"127.0.0.0/8",
 	"169.254.0.0/16",
 	"::1/128",
-	"::ffff:0:0/96",
 	"fc00::/7",
 	"fe80::/10",
 ]
@@ -103,6 +102,13 @@ deny contains msg if {
 	some cidr in private_cidrs
 	net.cidr_contains(cidr, ip)
 	msg := sprintf("ACT-04: outbound IP '%s' falls in blocked private/link-local range %s", [ip, cidr])
+}
+
+deny contains msg if {
+	ip := input.egress.resolved_ip
+	contains(ip, ":")
+	net.cidr_contains("::ffff:0:0/96", ip)
+	msg := sprintf("ACT-04: outbound IP '%s' uses blocked IPv4-mapped IPv6 range ::ffff:0:0/96", [ip])
 }
 
 # ACT-06: hard resource and spend caps

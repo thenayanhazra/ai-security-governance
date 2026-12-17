@@ -38,46 +38,54 @@ base_input := {
 	"usage": {"session_spend_usd": 1.25, "tool_calls": 4},
 }
 
+eval_allow(inp) if {
+	agent.allow with input as inp
+		with data.approved_tool_hashes as mock_data.approved_tool_hashes
+		with data.agent_allowlists as mock_data.agent_allowlists
+		with data.egress_allowlists as mock_data.egress_allowlists
+		with data.agent_limits as mock_data.agent_limits
+}
+
 test_allow_valid_tier2_approved_call if {
-	agent.allow with input as base_input with data as mock_data
+	eval_allow(base_input)
 }
 
 test_deny_rug_pull_changed_hash if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/tool/definition_sha256", "value": "sha256:tampered"}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_missing_approval_parameters_binding if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/approval/parameters_sha256", "value": "sha256:other"}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_ssrf_link_local if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "169.254.169.254"}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_ssrf_this_network if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "0.0.0.0"}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_ssrf_cgnat if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "100.64.0.1"}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_ssrf_ipv4_mapped_ipv6 if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/egress/resolved_ip", "value": "::ffff:169.254.169.254"}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_spend_cap_exceeded if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/usage/session_spend_usd", "value": 9.99}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
 
 test_deny_token_passthrough if {
 	bad := json.patch(base_input, [{"op": "replace", "path": "/auth/token_passthrough", "value": true}])
-	not agent.allow with input as bad with data as mock_data
+	not eval_allow(bad)
 }
