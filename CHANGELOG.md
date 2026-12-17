@@ -2,6 +2,19 @@
 
 All notable changes to this governance kit are documented here.
 
+## [1.0.1] - 2026-12-17
+
+### Fixed
+- Fixed editable packaging (`pip install -e ".[dev]"`) by setting `[tool.setuptools] packages = []` in `pyproject.toml`.
+- Added NIST OSCAL 1.1.2 `metadata.last-modified` compliance in `tools/build.py` and `dist/oscal-catalog.json`, backed by structural pytest validation (`tests/test_oscal_catalog.py`).
+- Expanded OPA SSRF CIDR blocks (`0.0.0.0/8`, `100.64.0.0/10`, `::ffff:0:0/96`) and Rego tests in `examples/opa/`, and enforced `opa test examples/opa/ -v` in CI (`.github/workflows/validate.yml`).
+- Aligned `ACT-01` open-source tooling mappings (`agentlint` and `mcp-adversarial-harness`).
+- Split GitHub Pages deployment into separate build and deploy jobs in `.github/workflows/pages.yml`.
+
+### Added
+- Added release automation workflow (`.github/workflows/release.yml`) publishing `governance.json`, `oscal-catalog.json`, `crosswalk.csv`, and `checksums-sha256.txt`.
+- Hardened all GitHub Actions workflows with commit SHA pinning and grouped Dependabot updates.
+
 ## [1.0.0] - 2026-11-26
 
 ### Phase 3 — Governance-as-Code & Ecosystem Glue

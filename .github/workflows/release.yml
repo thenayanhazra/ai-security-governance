@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to validate and publish governance exports for (e.g. v1.0.0)"
+        description: "Release tag to validate and publish governance exports for (e.g. v1.0.1)"
         required: true
         type: string
 

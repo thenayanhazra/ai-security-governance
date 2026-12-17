@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-security-governance"
-version = "1.0.0"
+version = "1.0.1"
 description = "Governance-as-code kit for AI systems and autonomous agents: risk framework, control catalogue, crosswalk, board pack, policies, templates, runbooks and machine-readable exports."
 readme = "README.md"
 requires-python = ">=3.11"

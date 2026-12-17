@@ -1,10 +1,10 @@
 {
   "catalog": {
-    "uuid": "d3b146f6-fca8-5fce-8619-31560cdc5267",
+    "uuid": "898e4c19-3ac8-5aff-aec8-fe6df97be84d",
     "metadata": {
       "title": "AI Security Governance Control Catalogue",
-      "last-modified": "2026-12-13T00:00:00Z",
-      "version": "1.0.0",
+      "last-modified": "2026-12-17T00:00:00Z",
+      "version": "1.0.1",
       "oscal-version": "1.1.2",
       "remarks": "Generated from data/controls.yaml and data/references.yaml.",
       "props": [
