@@ -5,23 +5,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Security Governance — Control Applicability Selector</title>
 <style>
-  :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e2e8f0; --accent:#1d4ed8; --accent-soft:#dbeafe; --green:#15803d; --amber:#b45309; --red:#b91c1c; }
+  :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --border:#e2e8f0; --accent:#1d4ed8; --accent-soft:#dbeafe; --green:#15803d; --green-soft:#dcfce7; --amber:#b45309; --amber-soft:#fef3c7; --red:#b91c1c; --red-soft:#fee2e2; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 20px 64px; }
   h1 { margin:0 0 6px; font-size: 1.7rem; }
   p.lead { margin:0 0 24px; color:var(--muted); }
   .panel { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; margin-bottom:20px; }
+  details.wizard { padding:0; overflow:hidden; }
+  details.wizard > summary { list-style:none; cursor:pointer; padding:16px 18px; display:flex; justify-content:space-between; align-items:center; gap:12px; font-weight:700; font-size:1.02rem; background:#f1f5f9; border-bottom:1px solid transparent; }
+  details.wizard[open] > summary { border-bottom-color:var(--border); }
+  details.wizard > summary::-webkit-details-marker { display:none; }
+  .wiz-body { padding:18px; }
+  .wiz-sub { margin:0 0 14px; font-size:0.9rem; color:var(--muted); }
+  .wiz-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:16px; }
+  .toggle-card { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:#f8fafc; cursor:pointer; }
+  .toggle-card input[type="checkbox"] { width:18px; height:18px; margin:2px 0 0; flex-shrink:0; accent-color:var(--accent); }
+  .toggle-card .t-title { font-size:0.88rem; font-weight:600; color:var(--text); display:block; }
+  .toggle-card .t-desc { font-size:0.78rem; color:var(--muted); display:block; margin-top:2px; }
+  .wiz-result { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:12px; padding:14px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; margin-bottom:14px; }
+  .wiz-result .rk { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+  .wiz-result .rv { font-size:1.05rem; font-weight:700; margin-top:3px; }
+  .pill { display:inline-block; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:999px; }
+  .pill-green { background:var(--green-soft); color:var(--green); }
+  .pill-amber { background:var(--amber-soft); color:var(--amber); }
+  .pill-red { background:var(--red-soft); color:var(--red); }
+  .pill-blue { background:var(--accent-soft); color:var(--accent); }
   .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; }
   label { display:block; font-size:0.85rem; font-weight:600; margin-bottom:6px; color:var(--muted); }
-  select, input { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.95rem; background:#fff; color:var(--text); }
+  select, input[type="search"] { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:6px; font-size:0.95rem; background:#fff; color:var(--text); }
   .summary { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:20px; }
   .stat { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
   .stat .k { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
   .stat .v { font-size:1.25rem; font-weight:700; margin-top:4px; }
   .actions { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
-  button { padding:8px 14px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-weight:600; font-size:0.88rem; }
+  button { padding:8px 14px; border-radius:6px; border:1px solid var(--border); background:#fff; cursor:pointer; font-weight:600; font-size:0.88rem; color:var(--text); }
+  button:hover { background:#f1f5f9; }
   button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.primary:hover { background:#1e40af; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px 16px; margin-bottom:10px; }
   .card-head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
   .cid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight:700; color:var(--accent); }
@@ -34,7 +55,90 @@
 <body>
 <div class="wrap">
   <h1>AI Security Governance — Control Applicability Selector</h1>
-  <p class="lead">Select a system's autonomy tier and impact rating to see its approval route, required controls and matching KRIs. Generated automatically from <code>data/*.yaml</code>.</p>
+  <p class="lead">Use the Risk-Tier &amp; EU AI Act Scoping Wizard or filter manually to determine your approval route, EU AI Act obligations, required controls, and matching KRIs. Generated automatically from <code>data/*.yaml</code>.</p>
+
+  <details class="panel wizard" id="scoping-wizard" open>
+    <summary>
+      <span>Risk-Tier &amp; EU AI Act Scoping Wizard</span>
+      <span class="pill pill-blue" id="wiz-summary-badge">Tier 2 · Limited Risk (Art. 50)</span>
+    </summary>
+    <div class="wiz-body">
+      <p class="wiz-sub">Answer six scoping questions to calculate your recommended Risk Tier (Tier 0–3), Impact rating, and EU AI Act classification, and automatically filter the 40-control catalogue below.</p>
+      <div class="wiz-grid">
+        <div>
+          <label for="wiz-autonomy">1. Autonomy level</label>
+          <select id="wiz-autonomy">
+            <option value="advisory">Advisory (answers &amp; recommendations only)</option>
+            <option value="draft">Draft-only / Retrieval (reads internal sources)</option>
+            <option value="approval" selected>Action-taking with human approval</option>
+            <option value="autonomous">Autonomous (executes actions without per-action approval)</option>
+          </select>
+        </div>
+        <div>
+          <label for="wiz-data">2. Data classification</label>
+          <select id="wiz-data">
+            <option value="public">Public</option>
+            <option value="internal">Internal</option>
+            <option value="confidential" selected>Confidential</option>
+            <option value="restricted">Restricted (PII / Financial / Regulated)</option>
+          </select>
+        </div>
+        <label class="toggle-card" for="wiz-mcp">
+          <input type="checkbox" id="wiz-mcp" checked>
+          <span>
+            <span class="t-title">3. External write, code, or tool access via MCP</span>
+            <span class="t-desc">Agent invokes MCP servers, shell/code sandboxes, or external APIs that modify state.</span>
+          </span>
+        </label>
+        <label class="toggle-card" for="wiz-eu">
+          <input type="checkbox" id="wiz-eu" checked>
+          <span>
+            <span class="t-title">4. Deployed in EU or impacting EU users</span>
+            <span class="t-desc">Places system in scope for EU AI Act transparency and high-risk obligations.</span>
+          </span>
+        </label>
+        <label class="toggle-card" for="wiz-annex3">
+          <input type="checkbox" id="wiz-annex3">
+          <span>
+            <span class="t-title">5. High-risk EU Annex III domain</span>
+            <span class="t-desc">Credit scoring, hiring/HR, biometrics, law enforcement, or critical infrastructure.</span>
+          </span>
+        </label>
+        <label class="toggle-card" for="wiz-customer">
+          <input type="checkbox" id="wiz-customer" checked>
+          <span>
+            <span class="t-title">6. Customer-facing or high-impact financial/safety decisions</span>
+            <span class="t-desc">Interacts directly with external users or influences financial/safety outcomes.</span>
+          </span>
+        </label>
+      </div>
+
+      <div class="wiz-result">
+        <div>
+          <div class="rk">Recommended Risk Tier</div>
+          <div class="rv" id="wiz-rec-tier">—</div>
+        </div>
+        <div>
+          <div class="rk">Recommended Impact</div>
+          <div class="rv" id="wiz-rec-impact">—</div>
+        </div>
+        <div>
+          <div class="rk">EU AI Act Classification</div>
+          <div class="rv" id="wiz-eu-class">—</div>
+        </div>
+        <div>
+          <div class="rk">Governance Action</div>
+          <div class="rv" id="wiz-rationale">—</div>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-bottom:0">
+        <button class="primary" id="btn-wiz-apply" type="button">Apply Recommendation to Control Filter</button>
+        <button id="btn-wiz-eu-only" type="button">Filter to EU AI Act Controls</button>
+        <button id="btn-wiz-reset" type="button">Reset Filters</button>
+      </div>
+    </div>
+  </details>
 
   <div class="panel">
     <div class="grid">
@@ -80,11 +184,13 @@
     <div class="stat"><div class="k">Review cadence</div><div class="v" id="s-cadence">—</div></div>
     <div class="stat"><div class="k">Applicable controls</div><div class="v" id="s-controls">—</div></div>
     <div class="stat"><div class="k">Relevant KRIs</div><div class="v" id="s-kris">—</div></div>
+    <div class="stat"><div class="k">EU AI Act class</div><div class="v" id="s-eu">—</div></div>
   </div>
 
   <div class="actions">
-    <button class="primary" id="btn-md">Download Markdown checklist</button>
-    <button id="btn-csv">Download CSV</button>
+    <button class="primary" id="btn-md" type="button">Export Audit Checklist (Markdown)</button>
+    <button id="btn-csv" type="button">Export CSV</button>
+    <button id="btn-json" type="button">Export JSON</button>
   </div>
 
   <div id="list"></div>
@@ -2000,6 +2106,76 @@
 <script>
 const GOV = JSON.parse(document.getElementById("gov-data").textContent);
 const IMPACT_RANK = { low: 0, moderate: 1, high: 2, severe: 3 };
+const AUTONOMY_TIER_MAP = { advisory: 0, draft: 1, approval: 2, autonomous: 3 };
+
+function computeWizardAssessment() {
+  const autonomy = document.getElementById("wiz-autonomy").value;
+  const dataClass = document.getElementById("wiz-data").value;
+  const mcpAccess = document.getElementById("wiz-mcp").checked;
+  const euScope = document.getElementById("wiz-eu").checked;
+  const annex3 = document.getElementById("wiz-annex3").checked;
+  const customerFacing = document.getElementById("wiz-customer").checked;
+
+  let tier = AUTONOMY_TIER_MAP[autonomy] ?? 0;
+  if (mcpAccess && tier < 2) {
+    tier = 2;
+  }
+
+  let impactRank = { public: 0, internal: 1, confidential: 2, restricted: 2 }[dataClass] ?? 1;
+  if (customerFacing) {
+    impactRank = Math.max(impactRank, 2);
+    if (dataClass === "restricted") {
+      impactRank = 3;
+    }
+  }
+  if (annex3) {
+    impactRank = 3;
+  }
+  const impact = ["low", "moderate", "high", "severe"][impactRank];
+
+  let euClass = "Minimal Risk";
+  let euTone = "pill-green";
+  let rationale = "Baseline inventory & annual review";
+  if (annex3) {
+    euClass = euScope ? "High-Risk (Annex III)" : "High-Risk (Annex III — if EU-deployed)";
+    euTone = "pill-red";
+    rationale = "Full Art. 9–15, Art. 26 & Art. 73 controls";
+  } else if (euScope && customerFacing) {
+    euClass = "Limited Risk (Art. 50)";
+    euTone = "pill-amber";
+    rationale = "Art. 50 user disclosure + tiered controls";
+  } else if (!euScope) {
+    euClass = "Minimal Risk (non-EU scope)";
+    euTone = "pill-green";
+    rationale = "Internal governance baseline";
+  }
+
+  return {
+    inputs: { autonomy, dataClass, mcpAccess, euScope, annex3, customerFacing },
+    tier,
+    impact,
+    euClass,
+    euTone,
+    rationale,
+  };
+}
+
+function renderWizard(applyToFilters) {
+  const w = computeWizardAssessment();
+  document.getElementById("wiz-rec-tier").textContent = `Tier ${GOV.tiers[String(w.tier)]}`;
+  document.getElementById("wiz-rec-impact").textContent = GOV.impacts[w.impact];
+  document.getElementById("wiz-eu-class").innerHTML = `<span class="pill ${w.euTone}">${esc(w.euClass)}</span>`;
+  document.getElementById("wiz-rationale").textContent = w.rationale;
+  document.getElementById("wiz-summary-badge").className = `pill ${w.euTone}`;
+  document.getElementById("wiz-summary-badge").textContent = `Tier ${w.tier} · ${w.euClass}`;
+  document.getElementById("s-eu").textContent = w.euClass;
+
+  if (applyToFilters) {
+    document.getElementById("tier").value = String(w.tier);
+    document.getElementById("impact").value = w.impact;
+    render();
+  }
+}
 
 function reason(ctrl, tier, impact) {
   const byTier = tier >= ctrl.min_tier;
@@ -2034,11 +2210,13 @@ function render() {
   const ctrls = currentControls();
   const ctrlIds = new Set(ctrls.map(c => c.id));
   const kris = GOV.kris.filter(k => k.controls.some(id => ctrlIds.has(id)));
+  const wiz = computeWizardAssessment();
 
   document.getElementById("s-approval").textContent = approval;
   document.getElementById("s-cadence").textContent = quarterly ? "Quarterly" : "Annually";
   document.getElementById("s-controls").textContent = `${ctrls.length} / ${GOV.controls.length}`;
   document.getElementById("s-kris").textContent = `${kris.length} / ${GOV.kris.length}`;
+  document.getElementById("s-eu").textContent = wiz.euClass;
 
   const el = document.getElementById("list");
   if (!ctrls.length) {
@@ -2054,6 +2232,7 @@ function render() {
       <div style="margin-top:6px">${esc(c.requirement)}</div>
       <div class="meta"><strong>Evidence:</strong> ${esc(c.evidence)}</div>
       <div class="meta"><strong>Applies from:</strong> ${esc(c.applies_from)}</div>
+      ${c.eu_ai_act && c.eu_ai_act.length ? `<div class="meta"><strong>EU AI Act:</strong> ${esc(c.eu_ai_act.join(", "))}</div>` : ""}
       ${c.tooling && c.tooling.length ? `<div class="meta"><strong>Tooling:</strong> ${esc(c.tooling.join(", "))}</div>` : ""}
     </div>
   `).join("");
@@ -2069,15 +2248,18 @@ function download(name, content, type) {
 document.getElementById("btn-md").onclick = () => {
   const tier = document.getElementById("tier").value;
   const impact = document.getElementById("impact").value;
+  const wiz = computeWizardAssessment();
   const ctrls = currentControls();
   const lines = [
-    `# Applicable AI Security Controls (Tier ${tier}, ${impact} impact)`,
+    `# Tailored AI Security Audit Checklist (Tier ${tier}, ${impact} impact)`,
     "",
-    `**Approval route:** ${GOV.approval_matrix[tier][impact]}`,
+    `- **Approval route:** ${GOV.approval_matrix[tier][impact]}`,
+    `- **EU AI Act classification:** ${wiz.euClass}`,
+    `- **Applicable controls:** ${ctrls.length} / ${GOV.controls.length}`,
     "",
     ...ctrls.map(c => `- [ ] **${c.id} — ${c.title}** (${c._reason}): ${c.requirement} *Evidence:* ${c.evidence}`)
   ];
-  download(`controls-tier${tier}-${impact}.md`, lines.join("\n") + "\n", "text/markdown");
+  download(`audit-checklist-tier${tier}-${impact}.md`, lines.join("\n") + "\n", "text/markdown");
 };
 
 document.getElementById("btn-csv").onclick = () => {
@@ -2086,14 +2268,56 @@ document.getElementById("btn-csv").onclick = () => {
   const ctrls = currentControls();
   const q = v => '"' + String(v || "").replace(/"/g, '""') + '"';
   const rows = [
-    ["id","domain","title","triggered_by","applies_from","evidence","tooling"].join(","),
-    ...ctrls.map(c => [c.id, c.domain, c.title, c._reason, c.applies_from, c.evidence, (c.tooling || []).join("; ")].map(q).join(","))
+    ["id","domain","title","triggered_by","applies_from","eu_ai_act","evidence","tooling"].join(","),
+    ...ctrls.map(c => [c.id, c.domain, c.title, c._reason, c.applies_from, (c.eu_ai_act || []).join("; "), c.evidence, (c.tooling || []).join("; ")].map(q).join(","))
   ];
-  download(`controls-tier${tier}-${impact}.csv`, rows.join("\n") + "\n", "text/csv");
+  download(`audit-checklist-tier${tier}-${impact}.csv`, rows.join("\n") + "\n", "text/csv");
 };
 
+document.getElementById("btn-json").onclick = () => {
+  const tier = document.getElementById("tier").value;
+  const impact = document.getElementById("impact").value;
+  const approval = GOV.approval_matrix[tier][impact];
+  const quarterly = ["Executive risk owner", "Executive committee", "Not permitted without board approval"].includes(approval);
+  const wiz = computeWizardAssessment();
+  const ctrls = currentControls();
+  const ctrlIds = new Set(ctrls.map(c => c.id));
+  const kris = GOV.kris.filter(k => k.controls.some(id => ctrlIds.has(id)));
+  const payload = {
+    schema_version: GOV.schema_version,
+    scoping: {
+      wizard_inputs: wiz.inputs,
+      risk_tier: Number(tier),
+      risk_tier_label: GOV.tiers[tier],
+      impact_rating: impact,
+      approval_route: approval,
+      review_cadence: quarterly ? "Quarterly" : "Annually",
+      eu_ai_act_classification: wiz.euClass,
+    },
+    applicable_controls_count: ctrls.length,
+    total_controls_count: GOV.controls.length,
+    controls: ctrls.map(({ _reason, ...rest }) => ({ ...rest, triggered_by: _reason })),
+    relevant_kris: kris.map(k => ({ id: k.id, name: k.name, green: k.green, amber: k.amber, red: k.red, controls: k.controls })),
+  };
+  download(`audit-checklist-tier${tier}-${impact}.json`, JSON.stringify(payload, null, 2) + "\n", "application/json");
+};
+
+["wiz-autonomy", "wiz-data", "wiz-mcp", "wiz-eu", "wiz-annex3", "wiz-customer"].forEach(id => {
+  document.getElementById(id).addEventListener("change", () => renderWizard(true));
+});
+document.getElementById("btn-wiz-apply").onclick = () => renderWizard(true);
+document.getElementById("btn-wiz-eu-only").onclick = () => {
+  renderWizard(true);
+  document.getElementById("fw").value = "eu_ai_act";
+  render();
+};
+document.getElementById("btn-wiz-reset").onclick = () => {
+  document.getElementById("fw").value = "";
+  document.getElementById("q").value = "";
+  renderWizard(true);
+};
 ["tier", "impact", "fw", "q"].forEach(id => document.getElementById(id).addEventListener("input", render));
-render();
+renderWizard(true);
 </script>
 </body>
 </html>

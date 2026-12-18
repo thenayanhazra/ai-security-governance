@@ -21,13 +21,13 @@ Most AI governance material was written for systems that answer questions. Agent
 | Executives and risk owners | [AI and Agent Risk Framework](framework/ai-agent-risk-framework.md) and [Enterprise AI Policy](policies/enterprise-ai-policy.md) | Principles, autonomy tiers, impact ratings, approval routes, data-use matrix, SaaS/coding-agent rules and prohibited uses |
 | Security and audit teams | [Control catalogue](framework/control-catalogue.md) | 40 controls in 10 domains, each with requirement, evidence, tier and impact trigger |
 | Compliance | [Crosswalk](crosswalk/crosswalk.md) ([CSV](crosswalk/crosswalk.csv)) | Every control mapped to six frameworks, plus a reverse view showing mapped vs unmapped gaps |
-| The board | [Board report template](board/ai-risk-board-report-template.md) and [worked example](board/example-board-report-q3-2026.md) | A five-minute quarterly report built on [thirteen key risk indicators](board/kri-library.md) |
+| The board | [Board report template](board/ai-risk-board-report-template.md), [worked example](board/example-board-report-q3-2026.md) and [board pack generator](tools/board_pack.py) | A five-minute quarterly report built on [thirteen key risk indicators](board/kri-library.md), plus a CLI that compiles `findings.json` + KRI snapshots into an executive risk pack |
 | Architects and engineers | [Reference threat model for agentic AI](threat-models/agentic-ai-reference-threat-model.md) | Architecture, trust boundaries and 20 threats, each mapped to OWASP, ATLAS, controls and a test |
 | Platform and procurement | [MCP server and agent component policy](policies/mcp-and-agent-supply-chain-policy.md) and [vendor contract checklist](templates/vendor-contract-checklist.md) | Ready-to-adopt policy for MCP servers, skills and instruction files, plus provider due-diligence clauses |
 | Governance operations | [AI inventory](templates/ai-inventory-guide.md) ([CSV](templates/ai-inventory-template.csv)), [RACI & forum charter](templates/raci-and-forum-charter.md), [gate checklists](templates/lifecycle-gate-checklists.md) and [exception register](templates/exception-register-template.md) | Day-one working templates for every lifecycle gate, approval body, exception and decommissioning |
 | Incident response & SRE | [Kill-switch runbook](runbooks/agent-kill-switch-runbook.md) and [AI incident response playbooks](runbooks/ai-incident-response-playbooks.md) | Emergency halt and revocation procedure (with `KRI-05` drill log), four AI incident playbooks and EU AI Act Art. 73 timelines |
-| Platform & DevSecOps | [OPA reference policy](examples/opa/README.md), [MCP fingerprinting CLI](examples/mcp-fingerprint/README.md) and [CI gate workflow](examples/ci/ai-governance-gate.yml) | Runnable policy-as-code, `SUP-02` rug-pull detection and PR evidence automation |
-| Programme leads | [30/60/90-day adoption playbook](docs/adoption-playbook.md) and [interactive control selector](https://thenayanhazra.github.io/ai-security-governance/) ([source HTML](docs/control-selector.html)) | Rollout plan, 4-level maturity rubric and browser filter for applicable controls by tier, impact and framework |
+| Platform & DevSecOps | [OPA reference policy](examples/opa/README.md), [Cedar policy starter](examples/cedar/README.md), [Kubernetes Kyverno policy](examples/kyverno/README.md), [MCP fingerprinting CLI](examples/mcp-fingerprint/README.md) and [CI gate workflow](examples/ci/ai-governance-gate.yml) | Runnable policy-as-code (OPA, Cedar, Kyverno), `SUP-02` rug-pull detection and PR evidence automation |
+| Programme leads | [30/60/90-day adoption playbook](docs/adoption-playbook.md) and [interactive control selector & scoping wizard](https://thenayanhazra.github.io/ai-security-governance/) ([source HTML](docs/control-selector.html)) | Rollout plan, 4-level maturity rubric, interactive Risk-Tier & EU AI Act Scoping Wizard and Markdown/CSV/JSON audit checklist export |
 | Tooling & GRC integration | [`dist/governance.json`](dist/governance.json), [`dist/oscal-catalog.json`](dist/oscal-catalog.json) and [JSON Schemas](schemas/controls.schema.json) | Versioned machine-readable bundle, NIST OSCAL 1.1.2 catalog and Draft 2020-12 schemas |
 | Everyone | [Regulatory and standards horizon](regulatory/horizon.md) | The versions mapped and the dates that matter, as of November 2026 |
 
@@ -41,7 +41,7 @@ flowchart LR
   K --> B["Board report"]
   T["Reference threat model"] --> C
   P["Policies, templates<br/>& runbooks"] --> C
-  C --> G["Governance-as-code<br/>JSON · OSCAL · OPA · CI"]
+  C --> G["Governance-as-code<br/>JSON · OSCAL · OPA · Cedar · Kyverno · CI"]
   C --> O["Open-source tooling<br/>tests the controls"]
 ```
 
