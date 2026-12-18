@@ -2,6 +2,13 @@
 
 All notable changes to this governance kit are documented here.
 
+## [1.1.0] - 2026-12-18
+
+### Added
+- Interactive **Risk-Tier & EU AI Act Scoping Wizard** in the GitHub Pages Control Selector (`docs/control-selector.html`) with live control filtering and Markdown/CSV/JSON tailored audit checklist exports.
+- **Cedar** (`examples/cedar/agent_policy.cedar`) and **Kubernetes Kyverno** (`examples/kyverno/agent-workload-policy.yaml`) policy starters alongside `examples/opa/`.
+- **Quarterly Board AI Risk Pack generator** (`tools/board_pack.py`) converting `ai-security-assessment` `findings.json` and optional KRI snapshots into an executive Markdown board pack.
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed
