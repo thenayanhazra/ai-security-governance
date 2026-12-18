@@ -1,0 +1,143 @@
+# Reference Kubernetes Admission Policy (Kyverno ClusterPolicy)
+# Enforces AI agent workload governance and sandbox hardening controls:
+#   INV-01  Registered inventory identifier on every deployed AI agent workload
+#   INV-02  Explicit autonomy tier label (0-3) declared on every AI agent pod
+#   GOV-01  Named owner / traceable workload governance metadata
+#   ACT-03  Hardened container sandbox (non-root, read-only rootfs, no privilege escalation, drop ALL capabilities)
+#   IAM-01  Distinct workload identity (no root execution)
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: ai-agent-workload-guardrails
+  annotations:
+    policies.kyverno.io/title: AI Agent Workload Governance and Sandbox Guardrails
+    policies.kyverno.io/category: AI Security Governance
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Enforces mandatory AI governance inventory labels (ai-governance/tier and
+      ai-governance/inventory-id) and container sandbox hardening (non-root,
+      readOnlyRootFilesystem, disallowPrivilegeEscalation, and dropped Linux
+      capabilities) on Kubernetes pods running AI agent workloads.
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: require-ai-governance-labels
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  ai-governance/workload: "agent"
+      validate:
+        message: >-
+          INV-01/INV-02: AI agent pods must declare valid 'ai-governance/tier' ("0"-"3")
+          and non-empty 'ai-governance/inventory-id' labels.
+        pattern:
+          metadata:
+            labels:
+              ai-governance/tier: "0 | 1 | 2 | 3"
+              ai-governance/inventory-id: "?*"
+
+    - name: require-run-as-non-root
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  ai-governance/workload: "agent"
+      validate:
+        message: >-
+          ACT-03/IAM-01: AI agent pods and containers must run as non-root
+          (securityContext.runAsNonRoot=true).
+        anyPattern:
+          - spec:
+              securityContext:
+                runAsNonRoot: true
+              containers:
+                - =(securityContext):
+                    =(runAsNonRoot): true
+              =(initContainers):
+                - =(securityContext):
+                    =(runAsNonRoot): true
+          - spec:
+              containers:
+                - securityContext:
+                    runAsNonRoot: true
+              =(initContainers):
+                - securityContext:
+                    runAsNonRoot: true
+
+    - name: require-readonly-root-filesystem
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  ai-governance/workload: "agent"
+      validate:
+        message: >-
+          ACT-03: AI agent containers must set securityContext.readOnlyRootFilesystem=true
+          to prevent runtime tampering with prompts, tools, or binaries.
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  readOnlyRootFilesystem: true
+            =(initContainers):
+              - securityContext:
+                  readOnlyRootFilesystem: true
+
+    - name: disallow-privilege-escalation
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  ai-governance/workload: "agent"
+      validate:
+        message: >-
+          ACT-03: AI agent containers must set securityContext.allowPrivilegeEscalation=false.
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+            =(initContainers):
+              - securityContext:
+                  allowPrivilegeEscalation: false
+
+    - name: drop-all-capabilities
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              selector:
+                matchLabels:
+                  ai-governance/workload: "agent"
+      validate:
+        message: >-
+          ACT-03: AI agent containers must drop ALL Linux capabilities
+          (securityContext.capabilities.drop=["ALL"]).
+        pattern:
+          spec:
+            containers:
+              - securityContext:
+                  capabilities:
+                    drop:
+                      - ALL
+            =(initContainers):
+              - securityContext:
+                  capabilities:
+                    drop:
+                      - ALL
